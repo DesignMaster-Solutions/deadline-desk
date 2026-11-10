@@ -17,6 +17,9 @@ export const PLAN = [
   { summary: 'Contrarrazões - Mendes x Seguradora Atlântica', start: '2026-11-06', days: 15, dje: true, due: null },
   { summary: 'Manifestação sobre laudo pericial - Costa x Hospital Vida', start: '2026-11-11', days: 15, dje: true, due: 'legal' },
   { summary: 'Cumprimento de sentença - impugnação (sem etiqueta de intimação)', days: 15, due: 21, noStart: true },
+  // DJe made available Jan 8, inside the suspension: published Jan 11 (courts open, Resolução CNJ 244/2016), term starts Jan 21.
+  // The Jira date (Mon Feb 15) is what you get by treating Jan 7 - 20 as closed for publication too: one business day late.
+  { summary: 'Agravo de instrumento - Lima x Operadora Saúde Sul (disponibilizado no DJe em 08/01)', start: '2027-01-08', days: 15, dje: true, due: { legalPlus: 3 } },
 ];
 
 export function plannedIssues() {
