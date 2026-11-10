@@ -70,3 +70,20 @@ test('audit honors the jf label for federal courts', () => {
   const [row] = auditIssues([{ key: 'JF-1', duedate: '2027-03-30', labels: lab, done: false }], '2027-03-01');
   assert.equal(row.status, 'OK');
 });
+
+// Resolução CNJ 244/2016: publication is suspended only Dec 20 - Jan 6 (art. 2); Jan 7 - 20 the courts
+// work normally and publish, only the count stays suspended (art. 3, parágrafo único; CPC art. 220 §2).
+test('DJe availability Jan 7 - 20: publication is valid in that window, counting starts Jan 21', () => {
+  const r = computeDeadline({ start: '2027-01-08', days: 5, djeAvailability: true }); // Friday
+  assert.equal(r.publication, '2027-01-11'); // Monday, courts open
+  assert.equal(r.firstDay, '2027-01-21');
+  assert.equal(r.dueDate, '2027-01-27'); // 21,22,25,26,27
+});
+
+test('DJe availability right before the recess: publication on Jan 7, counting starts Jan 21', () => {
+  const r = computeDeadline({ start: '2026-12-18', days: 5, djeAvailability: true }); // Friday
+  assert.equal(r.publication, '2027-01-07');
+  assert.equal(r.firstDay, '2027-01-21');
+  assert.equal(r.dueDate, '2027-01-27');
+  assert.ok(r.skipped.some((s) => s.date === '2026-12-21' && /244\/2016/.test(s.reason)));
+});

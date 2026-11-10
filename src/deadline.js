@@ -36,18 +36,21 @@ export function federalClosures(year) {
 }
 
 // Why a day does not count, or null if it is a business day. extra = court-specific closures {date: reason}.
-export function skipReason(date, extra = {}) {
+// publishing = asking whether the DJe publishes that day: courts are closed only Dec 20 - Jan 6 and work
+// (and publish) normally Jan 7 - 20, while the count stays suspended (Resolução CNJ 244/2016 arts. 2-3).
+export function skipReason(date, extra = {}, publishing = false) {
   const d = typeof date === 'string' ? new Date(`${date}T00:00:00Z`) : date;
   const key = iso(d), md = key.slice(5), wd = d.getUTCDay();
   if (extra[key]) return extra[key];
-  if (md >= '12-20' || md <= '01-20') return 'Recesso forense (CPC art. 220)';
+  if (publishing && (md >= '12-20' || md <= '01-06')) return 'Recesso judiciário, sem publicação (Resolução CNJ 244/2016 art. 2)';
+  if (!publishing && (md >= '12-20' || md <= '01-20')) return 'Recesso forense (CPC art. 220)';
   if (wd === 0 || wd === 6) return wd === 0 ? 'Domingo' : 'Sábado';
   return holidays(d.getUTCFullYear()).get(key) ?? null;
 }
 
-const nextBusiness = (d, extra, skipped) => {
+const nextBusiness = (d, extra, skipped, publishing = false) => {
   let x = d;
-  for (let r; (r = skipReason(x, extra)); x = addDays(x, 1)) skipped.push({ date: iso(x), reason: r });
+  for (let r; (r = skipReason(x, extra, publishing)); x = addDays(x, 1)) skipped.push({ date: iso(x), reason: r });
   return x;
 };
 
@@ -67,7 +70,7 @@ export function computeDeadline({ start, days, djeAvailability = false, doubled 
   const skipped = [];
   let base = new Date(`${start}T00:00:00Z`);
   let publication = null;
-  if (djeAvailability) { base = nextBusiness(addDays(base, 1), extraClosures, skipped); publication = iso(base); }
+  if (djeAvailability) { base = nextBusiness(addDays(base, 1), extraClosures, skipped, true); publication = iso(base); }
   let d = nextBusiness(addDays(base, 1), extraClosures, skipped); // art. 224 §3: counting starts next business day
   const firstDay = iso(d);
   for (let counted = 1; counted < n; counted++) d = nextBusiness(addDays(d, 1), extraClosures, skipped);

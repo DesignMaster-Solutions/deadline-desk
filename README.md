@@ -6,7 +6,7 @@ Built for Codegeist 2026, category **Apps for Specialized Industries** (legal), 
 
 ## Why
 
-In Brazil a missed procedural deadline loses the case. The count is not calendar math: only business days count (CPC art. 219), the start day is excluded (art. 224), national movable holidays move every year (Carnaval, Good Friday, Corpus Christi), the Dec 20 - Jan 20 recess suspends the count (art. 220), an act in the electronic gazette is only "published" the business day after it appears (Lei 11.419/2006, art. 4), and public entities get double the term (arts. 180, 183, 186, 229). LLMs get this wrong with confidence. This app makes the rule a deterministic tool and lets the model only explain the result.
+In Brazil a missed procedural deadline loses the case. The count is not calendar math: only business days count (CPC art. 219), the start day is excluded (art. 224), national movable holidays move every year (Carnaval, Good Friday, Corpus Christi), the Dec 20 - Jan 20 recess suspends the count (art. 220) while the gazette still publishes from Jan 7 on (Resolução CNJ 244/2016, arts. 2-3: an act made available on Jan 8 is published on the next court day and its term starts Jan 21, not one day later), an act in the electronic gazette is only "published" the business day after it appears (Lei 11.419/2006, art. 4), and public entities get double the term (arts. 180, 183, 186, 229). LLMs get this wrong with confidence. This app makes the rule a deterministic tool and lets the model only explain the result.
 
 ## Tools
 
