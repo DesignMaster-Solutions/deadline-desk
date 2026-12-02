@@ -1,0 +1,5 @@
+Deadline Desk (Codegeist 2026) running live in Jira Cloud: unedited screen recording of the Forge app on our demo site.
+
+The issue LEG-9 carries the intimation date and term as labels. The Deadline Desk project page (UI Kit jira:projectPage) audits every deadline in project LEG under the Brazilian Civil Procedure Code (CPC/2015): business days, national holidays, the Dec 20 to Jan 20 recess and DJe publication. It flags LEG-9 because Jira says Feb 15, 2027 and the legal due date is Feb 12, 2027. The same audit is exposed as Rovo MCP tools (compute-deadline, audit-deadlines).
+
+Code: https://github.com/DesignMaster-Solutions/deadline-desk

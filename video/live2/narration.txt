@@ -1,0 +1,4 @@
+This is Deadline Desk running live in Jira, on our demo site. Each issue in project LEG is a court deadline, labeled with the intimation date and the term in business days.
+The Deadline Desk project page audits every deadline. It computes the legal due date under the Brazilian Civil Procedure Code: business days, national holidays, the December 20 to January 20 recess, and electronic gazette publication.
+Each row shows the Jira due date next to the legal due date, the days left or overdue, and the smallest fix. LEG-9 is flagged: Jira says February 15, but the legal due date is February 12.
+The same audit is exposed as a Rovo MCP tool, so the page and the agent always agree. Deadline Desk: no missed court deadline because of a calendar mistake.

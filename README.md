@@ -43,7 +43,7 @@ On our test site the agent invokes `Audit deadlines in a Jira project` and answe
 
 ## Demo video
 
-[Deadline Desk demo, 2:34](https://youtu.be/2X5Co6pk_dU): live audit of project LEG, the Rovo agent calling the MCP tool, and the test suite (file: `docs/demo.mp4`, built by `video/make.py` from live Jira data).
+[Deadline Desk running live in Jira, 0:57](https://youtu.be/HFfqzPOJoCc): unedited screen recording of the Forge app on the demo site, issue LEG-9 and the project page audit (file: `video/live2/demo-live.mp4`). Earlier walkthrough, [2:34](https://youtu.be/2X5Co6pk_dU): live audit of project LEG, the Rovo agent calling the MCP tool, and the test suite (file: `docs/demo.mp4`, built by `video/make.py` from live Jira data).
 
 ## Develop
 
@@ -58,6 +58,6 @@ Scope: `read:jira-work` only. No data leaves Atlassian.
 
 ## Status
 
-Working rules + tests. Production v2.0.0 (Runs on Atlassian), shared by public installation link. Demo project LEG (9 real-shaped deadlines; LEG-9 is the recess case: DJe on Jan 8, published Jan 11, term from Jan 21, legal due date 2027-02-12 where counting Jan 7 - 20 as closed for publication gives Feb 15, `npm run seed`/`scripts/seed-demo.mjs`) on the test site: live audit returns OK, DUE_DATE_TOO_LATE, DUE_DATE_EARLY, MISSING_DUE_DATE and INCOMPLETE. Rovo Studio agent built on the two MCP tools answers the LEG audit from the tool result (docs/rovo-studio-audit-leg.png). Demo video https://youtu.be/2X5Co6pk_dU. Justiça Federal closures (Lei 5.010/1966) via `federal`/`jf`. Project page with the same audit for every project (UI Kit). Submitted to Codegeist 2026. Next: state holidays per court.
+Working rules + tests. Production v2.0.0 (Runs on Atlassian), shared by public installation link. Demo project LEG (9 real-shaped deadlines; LEG-9 is the recess case: DJe on Jan 8, published Jan 11, term from Jan 21, legal due date 2027-02-12 where counting Jan 7 - 20 as closed for publication gives Feb 15, `npm run seed`/`scripts/seed-demo.mjs`) on the test site: live audit returns OK, DUE_DATE_TOO_LATE, DUE_DATE_EARLY, MISSING_DUE_DATE and INCOMPLETE. Rovo Studio agent built on the two MCP tools answers the LEG audit from the tool result (docs/rovo-studio-audit-leg.png). Demo video (live screen recording in Jira) https://youtu.be/HFfqzPOJoCc. Justiça Federal closures (Lei 5.010/1966) via `federal`/`jf`. Project page with the same audit for every project (UI Kit). Submitted to Codegeist 2026. Next: state holidays per court.
 
 MIT license.
