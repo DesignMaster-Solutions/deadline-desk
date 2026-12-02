@@ -1,0 +1,4 @@
+Now the Rovo agent, live in the same Jira site. From issue LEG-9, open Ask Rovo and switch to the Deadline Desk agent.
+The agent is built in Rovo Studio on the two Deadline Desk MCP tools, compute deadline and audit deadlines. It is read-only: it never changes Jira.
+Ask it to audit the deadlines in project LEG. The agent calls the Deadline Desk MCP tool on the live Jira data.
+The answer matches the project page: three overdue, one Jira date too late, two early, one incomplete and two OK. Same rules, same numbers, in the page and in the agent. Deadline Desk: no missed court deadline because of a calendar mistake.
