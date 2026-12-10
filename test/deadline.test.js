@@ -87,3 +87,12 @@ test('DJe availability right before the recess: publication on Jan 7, counting s
   assert.equal(r.dueDate, '2027-01-27');
   assert.ok(r.skipped.some((s) => s.date === '2026-12-21' && /244\/2016/.test(s.reason)));
 });
+
+test('due dates the STJ itself stated in published decisions (docs/stj-sample.json)', () => {
+  // 409652039: DJe availability 08/09/2025, publication 09/09, 15 business days -> 30/09/2025
+  assert.equal(computeDeadline({ start: '2025-09-08', days: 15, djeAvailability: true }).dueDate, '2025-09-30');
+  // 407291683: intimation 07/01/2026 inside the recess, term starts 21/01 -> 10/02/2026
+  assert.equal(computeDeadline({ start: '2026-01-07', days: 15 }).dueDate, '2026-02-10');
+  // 413847922: intimation 07/11/2025, Consciência Negra 20/11 skipped -> 01/12/2025
+  assert.equal(computeDeadline({ start: '2025-11-07', days: 15 }).dueDate, '2025-12-01');
+});

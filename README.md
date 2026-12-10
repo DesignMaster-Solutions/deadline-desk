@@ -41,6 +41,16 @@ On our test site the agent invokes `Audit deadlines in a Jira project` and answe
 
 ![Rovo Studio agent auditing LEG with the Deadline Desk MCP tool](docs/rovo-studio-audit-leg.png)
 
+## Checked against the STJ's own decisions
+
+The Superior Tribunal de Justiça publishes the full text of its decisions as open data ([Íntegras de decisões, Diário da Justiça](https://dadosabertos.web.stj.jus.br/dataset/integras-de-decisoes-terminativas-e-acordaos-do-diario-da-justica)). `scripts/stj-sample.mjs` reads the 40 most recent daily files (97,194 decisions published Oct 1 - Dec 9, 2026), keeps civil decisions on timeliness where the court wrote the intimation or DJe date, the term in business days and the last day of the term in the same passage (criminal terms, which run in calendar days, are left out), and runs `computeDeadline` on each. Result in `docs/stj-sample.json`, every row with the quoted passage and the decision id:
+
+- **33 decisions, 20 exact matches** of the due date the STJ stated, including all 4 that cross the Dec 20 - Jan 20 recess (e.g. intimation on 2026-01-07, term from Jan 21, due 2026-02-10) and Consciência Negra (intimation 2025-11-07, due 2025-12-01).
+- **4 where our date is earlier** than the court's. In 2 the origin court was closed on days only a state calendar knows (the decision names them, e.g. TJMG suspended Feb 16-18, 2026); passing those days as `extraClosures` gives the court's date, and an earlier date is the safe side. The other 2 are passages our extractor misread.
+- **9 where our date is later.** 5 by one business day: in 3 the STJ counted Corpus Christi 2025 or Carnaval 2026 as working days because the party had not proved the local closure (CPC art. 1.003 §6), in 1 it started the count on the DJe publication day, and 1 gives no reason in the text. Corpus Christi and Carnaval appear in our `skipped` list with their reason, so the lawyer sees which day the court may not accept. The other 4 are passages our extractor misread (a different term or a start date that is not the intimation).
+
+Three of the matched cases are pinned in `test/deadline.test.js`. To re-run: download the daily zip files from the link above, unzip into one folder, `node scripts/stj-sample.mjs <folder>`.
+
 ## Demo video
 
 [Deadline Desk running live in Jira, 2:00](https://youtu.be/04N4DOFwLF8): screen recording of the Forge app on the demo site, issue LEG-9, the project page audit, then the Deadline Desk Rovo agent auditing project LEG live (file: `video/live3/demo-live-full.mp4`; recording `video/live3/raw.mp4`, narration `video/live3/narration.txt`). Page-only cut, [0:57](https://youtu.be/HFfqzPOJoCc). Earlier walkthrough, [2:34](https://youtu.be/2X5Co6pk_dU): live audit of project LEG, the Rovo agent calling the MCP tool, and the test suite (file: `docs/demo.mp4`, built by `video/make.py` from live Jira data).
