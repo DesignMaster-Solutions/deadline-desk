@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeDeadline, skipReason, holidays, auditIssues } from '../src/deadline.js';
+import { computeDeadline, skipReason, holidays, auditIssues, auditSearchPages } from '../src/deadline.js';
 
 test('movable holidays 2027 (Easter 28/03)', () => {
   const h = holidays(2027);
@@ -95,4 +95,48 @@ test('due dates the STJ itself stated in published decisions (docs/stj-sample.js
   assert.equal(computeDeadline({ start: '2026-01-07', days: 15 }).dueDate, '2026-02-10');
   // 413847922: intimation 07/11/2025, Consciência Negra 20/11 skipped -> 01/12/2025
   assert.equal(computeDeadline({ start: '2025-11-07', days: 15 }).dueDate, '2025-12-01');
+});
+
+function jiraIssue(key, duedate) {
+  return {
+    key,
+    fields: {
+      summary: key,
+      duedate,
+      labels: ['prazo15', 'intimacao-2026-10-29'],
+      status: { statusCategory: { key: 'new' } },
+    },
+  };
+}
+
+test('an unfinished Jira search does not become an audit verdict', () => {
+  const out = auditSearchPages([{
+    ok: true,
+    isLast: false,
+    nextPageToken: 'page-2',
+    issues: [jiraIssue('LEG-1', '2026-11-23')],
+  }], '2026-11-01');
+  assert.match(out.error, /another page/);
+  assert.equal(out.read, 1);
+  assert.equal(out.rows, undefined);
+  assert.equal(out.problems, undefined);
+});
+
+test('the overdue issue on the next page is in the verdict', () => {
+  const out = auditSearchPages([
+    { ok: true, isLast: false, nextPageToken: 'page-2', issues: [jiraIssue('LEG-1', '2026-11-23')] },
+    { ok: true, isLast: true, issues: [jiraIssue('LEG-101', '2026-11-23')] },
+  ], '2026-11-24');
+  assert.equal(out.rows.find((r) => r.key === 'LEG-101').status, 'OVERDUE');
+  assert.equal(out.problems, 2);
+});
+
+test('a failed later page does not keep the first page verdict', () => {
+  const out = auditSearchPages([
+    { ok: true, isLast: false, nextPageToken: 'page-2', issues: [jiraIssue('LEG-1', '2026-11-23')] },
+    { ok: false, status: 503 },
+  ], '2026-11-01');
+  assert.match(out.error, /503/);
+  assert.equal(out.read, 1);
+  assert.equal(out.rows, undefined);
 });

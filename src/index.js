@@ -1,6 +1,6 @@
 import api, { route } from '@forge/api';
 import ResolverModule from '@forge/resolver';
-import { computeDeadline, auditIssues } from './deadline.js';
+import { computeDeadline, auditSearchPages } from './deadline.js';
 
 // @forge/resolver is CommonJS with exports.default: an ESM default import gets the whole module object.
 const Resolver = ResolverModule.default ?? ResolverModule;
@@ -19,23 +19,47 @@ export async function computeDeadlineAction(payload) {
   }
 }
 
+const PAGE = 100;
+const CAP = 1000;
+
+async function jiraPages(projectKey) {
+  const pages = [];
+  let token;
+  let read = 0;
+  for (;;) {
+    const body = {
+      jql: `project = ${projectKey} AND labels is not EMPTY ORDER BY duedate`,
+      fields: ['summary', 'duedate', 'labels', 'status'],
+      maxResults: PAGE,
+    };
+    if (token) body.nextPageToken = token;
+    const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      pages.push({ ok: false, status: res.status });
+      return pages;
+    }
+    const data = await res.json();
+    const issues = data.issues ?? [];
+    pages.push({ ok: true, issues, nextPageToken: data.nextPageToken, isLast: data.isLast });
+    read += issues.length;
+    const continues = data.isLast === true ? false : data.isLast === false || Boolean(data.nextPageToken);
+    if (!continues || read >= CAP || !data.nextPageToken) return pages;
+    token = data.nextPageToken;
+  }
+}
+
 export async function auditDeadlines(payload) {
   const projectKey = (payload.projectKey ?? payload.context?.jira?.projectKey ?? '').toUpperCase();
   if (!/^[A-Z][A-Z0-9_]+$/.test(projectKey)) return { error: 'Ask the user for the Jira project key.' };
   try {
-    const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jql: `project = ${projectKey} AND labels is not EMPTY ORDER BY duedate`, fields: ['summary', 'duedate', 'labels', 'status'], maxResults: 100 }),
-    });
-    if (!res.ok) throw new Error(`Jira ${res.status}: ${await res.text()}`);
-    const { issues } = await res.json(); // shortcut: first 100 deadline issues, paginate if a team tracks more
     const today = new Date().toISOString().slice(0, 10);
-    // labels does not support ~ wildcards in JQL, so keep only issues tagged prazo<N> here
-    const tagged = issues.filter((i) => (i.fields.labels ?? []).some((l) => /^prazo\d+$/.test(l)));
-    const rows = auditIssues(tagged.map((i) => ({ key: i.key, summary: i.fields.summary, duedate: i.fields.duedate,
-      labels: i.fields.labels ?? [], done: i.fields.status?.statusCategory?.key === 'done' })), today);
-    return { project: projectKey, today, problems: rows.filter((r) => r.status !== 'OK').length, rows };
+    const out = auditSearchPages(await jiraPages(projectKey), today);
+    if (out.error) return { error: out.error, read: out.read };
+    return { project: projectKey, today, problems: out.problems, rows: out.rows };
   } catch (e) {
     return { error: e.message };
   }

@@ -77,6 +77,36 @@ export function computeDeadline({ start, days, djeAvailability = false, doubled 
   return { start, publication, firstDay, dueDate: iso(d), businessDays: n, doubled, federal, skipped };
 }
 
+// A Jira search that still has another page, or a page that failed, is not an audit.
+// pages: [{ok, status?, issues?, isLast?, nextPageToken?}] in the order the search returned them.
+export function auditSearchPages(pages, today) {
+  const issues = [];
+  if (!pages?.length) return { error: 'Jira returned no page', read: 0 };
+  for (let i = 0; i < pages.length; i++) {
+    const page = pages[i];
+    if (!page || page.ok === false) return { error: `Jira ${page?.status ?? 'error'}`, read: issues.length };
+    issues.push(...(page.issues ?? []));
+    const continues = page.isLast === true ? false : page.isLast === false || Boolean(page.nextPageToken);
+    if (!continues) return finishAudit(issues, today);
+    if (i === pages.length - 1) {
+      return { error: `read ${issues.length} issues and another page remains`, read: issues.length };
+    }
+  }
+  return { error: 'Jira returned no page', read: 0 };
+}
+
+function finishAudit(issues, today) {
+  const tagged = issues.filter((i) => (i.fields?.labels ?? []).some((l) => /^prazo\d+$/.test(l)));
+  const rows = auditIssues(tagged.map((i) => ({
+    key: i.key,
+    summary: i.fields?.summary,
+    duedate: i.fields?.duedate,
+    labels: i.fields?.labels ?? [],
+    done: i.fields?.status?.statusCategory?.key === 'done',
+  })), today);
+  return { today, problems: rows.filter((r) => r.status !== 'OK').length, rows };
+}
+
 // Compare what Jira says against the law. issues: [{key, summary, duedate, labels, done}]
 // Convention: label prazo<N> (e.g. prazo15), label intimacao-YYYY-MM-DD, optional labels dje, dobro, jf (federal court).
 export function auditIssues(issues, today) {

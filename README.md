@@ -6,14 +6,14 @@ Built for Codegeist 2026, category **Apps for Specialized Industries** (legal), 
 
 ## Why
 
-In Brazil a missed procedural deadline loses the case. The count is not calendar math: only business days count (CPC art. 219), the start day is excluded (art. 224), national movable holidays move every year (Carnaval, Good Friday, Corpus Christi), the Dec 20 - Jan 20 recess suspends the count (art. 220) while the gazette still publishes from Jan 7 on (Resolução CNJ 244/2016, arts. 2-3: an act made available on Jan 8 is published on the next court day and its term starts Jan 21, not one day later), an act in the electronic gazette is only "published" the business day after it appears (Lei 11.419/2006, art. 4), and public entities get double the term (arts. 180, 183, 186, 229). LLMs get this wrong with confidence. This app makes the rule a deterministic tool and lets the model only explain the result.
+In Brazil a missed procedural deadline loses the case. An audit that stops after the first hundred labeled issues used to report a clean project while an overdue issue sat on the next page. That search is now followed to the last page, and an unfinished read returns an error instead of a verdict. The count is not calendar math: only business days count (CPC art. 219), the start day is excluded (art. 224), national movable holidays move every year (Carnaval, Good Friday, Corpus Christi), the Dec 20 - Jan 20 recess suspends the count (art. 220) while the gazette still publishes from Jan 7 on (Resolução CNJ 244/2016, arts. 2-3: an act made available on Jan 8 is published on the next court day and its term starts Jan 21, not one day later), an act in the electronic gazette is only "published" the business day after it appears (Lei 11.419/2006, art. 4), and public entities get double the term (arts. 180, 183, 186, 229). LLMs get this wrong with confidence. This app makes the rule a deterministic tool and lets the model only explain the result.
 
 ## Tools
 
 | Tool | Input | Output |
 |---|---|---|
 | `compute-deadline` | `startDate` (YYYY-MM-DD), `days`, `djeAvailability?`, `doubled?`, `federal?` | `dueDate`, `firstDay`, `publication`, every skipped day with its legal reason |
-| `audit-deadlines` | `projectKey` | for each issue labeled `prazo<N>` + `intimacao-YYYY-MM-DD` (optional `dje`, `dobro`, `jf`): `OK`, `DUE_DATE_TOO_LATE`, `MISSING_DUE_DATE`, `DUE_DATE_EARLY`, `OVERDUE` or `INCOMPLETE`, Jira due date vs legal due date |
+| `audit-deadlines` | `projectKey` | for each issue labeled `prazo<N>` + `intimacao-YYYY-MM-DD` (optional `dje`, `dobro`, `jf`): `OK`, `DUE_DATE_TOO_LATE`, `MISSING_DUE_DATE`, `DUE_DATE_EARLY`, `OVERDUE` or `INCOMPLETE`, Jira due date vs legal due date. The search is followed to the last page. If a later page fails, or another page remains after 1,000 issues, the tool returns an error and no row list. |
 
 `federal` (label `jf`) adds the Justiça Federal closures of Lei 5.010/1966 art. 62: Holy Week Wednesday and Thursday, Aug 11, Nov 1 and Dec 8.
 
