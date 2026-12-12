@@ -49,12 +49,9 @@ modules:
       function: auditDeadlinesFn
       actionVerb: GET
       description: >
-        Compares the due date of Jira issues labeled prazo<N> and
-        intimacao-YYYY-MM-DD with the legal due date and flags late, missing,
-        overdue and incomplete deadlines by issue key. Follows the Jira search
-        to the last page. If a later page fails, or another page remains after
-        1,000 issues, returns an error and no issue list. Do not treat that
-        error as a clean project.
+        Compares Jira due dates labeled prazo<N> and intimacao-YYYY-MM-DD with
+        the legal due date. Reads every search page. An unfinished or failed
+        page returns an error and no issue list, not a clean project.
       inputs:
         projectKey:
           title: Project key
