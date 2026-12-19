@@ -8,6 +8,8 @@ Built for Codegeist 2026, category **Apps for Specialized Industries** (legal), 
 
 In Brazil a missed procedural deadline loses the case. An audit that stops after the first hundred labeled issues used to report a clean project while an overdue issue sat on the next page. That search is now followed to the last page, and an unfinished read returns an error instead of a verdict. The count is not calendar math: only business days count (CPC art. 219), the start day is excluded (art. 224), national movable holidays move every year (Carnaval, Good Friday, Corpus Christi), the Dec 20 - Jan 20 recess suspends the count (art. 220) while the gazette still publishes from Jan 7 on (Resolução CNJ 244/2016, arts. 2-3: an act made available on Jan 8 is published on the next court day and its term starts Jan 21, not one day later), an act in the electronic gazette is only "published" the business day after it appears (Lei 11.419/2006, art. 4), and public entities get double the term (arts. 180, 183, 186, 229). LLMs get this wrong with confidence. This app makes the rule a deterministic tool and lets the model only explain the result.
 
+**December 19 fix, the last evening of a term:** a lawyer opening the audit at 21:30 in Brasilia on the due date saw `OVERDUE`, because "today" was the UTC date, with two and a half hours still left to file (CPC art. 213: electronic filing is on time until 24:00 of the last day, on the court's clock). The audit now uses Brasilia time. `test/court-day.test.js` covers 21:30, 23:59 and midnight; the first two failed before the fix. Limit: courts in states one or two hours behind Brasilia turn overdue that much early.
+
 ## Tools
 
 | Tool | Input | Output |

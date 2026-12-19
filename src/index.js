@@ -20,6 +20,9 @@ export async function computeDeadlineAction(payload) {
 }
 
 const PAGE = 100;
+// CPC art. 213: an electronic filing is on time until 24:00 of the last day, on the court's clock, not UTC.
+// shortcut: Brasilia time; courts one or two hours behind it (MT, MS, AM, RO, RR, AC) turn the day early, add a label when one uses this
+const courtDay = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const CAP = 1000;
 
 async function jiraPages(projectKey) {
@@ -56,7 +59,7 @@ export async function auditDeadlines(payload) {
   const projectKey = (payload.projectKey ?? payload.context?.jira?.projectKey ?? '').toUpperCase();
   if (!/^[A-Z][A-Z0-9_]+$/.test(projectKey)) return { error: 'Ask the user for the Jira project key.' };
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = courtDay(new Date());
     const out = auditSearchPages(await jiraPages(projectKey), today);
     if (out.error) return { error: out.error, read: out.read };
     return { project: projectKey, today, problems: out.problems, rows: out.rows };
